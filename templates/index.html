@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Study</title>
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+</head>
+<body>
+  <!-- ── Auth Modal ───────────────────────────────────────────────── -->
+  <div id="auth-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="login">Login</button>
+        <button class="tab-btn" data-tab="register">Register</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="login-form" class="auth-form">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to your Go Study account</p>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="your@email.com" required />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Password" required />
+        </div>
+        <div id="login-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary btn-full">Sign In</button>
+        <p class="auth-hint">Demo: <strong>emily@university.edu</strong> / <strong>Student@123</strong><br>Admin: <strong>admin@gostudy.app</strong> / <strong>Admin@123</strong></p>
+      </form>
+
+      <!-- Register form -->
+      <form id="register-form" class="auth-form hidden">
+        <h2>Create account</h2>
+        <p class="subtitle">Join Go Study to find your perfect study spot</p>
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="John Doe" required />
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="your@email.com" required />
+        </div>
+        <div class="field-group">
+          <label>Password <span class="hint">(min 8 chars, must include a number)</span></label>
+          <input type="password" id="reg-password" placeholder="Password" required />
+        </div>
+        <div id="reg-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary btn-full">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── App Shell ────────────────────────────────────────────────── -->
+  <div id="app" class="hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="logo-title">Go Study</h1>
+          <p class="logo-sub">Find your study spot</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-page="home" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </a>
+        <a class="nav-item" data-page="map" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          Map
+        </a>
+        <a class="nav-item" data-page="bookings" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          My Bookings
+        </a>
+        <a class="nav-item" data-page="rewards" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Rewards
+        </a>
+        <a class="nav-item" data-page="profile" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </a>
+        <a class="nav-item admin-only hidden" data-page="admin" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Admin
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="points-label">Your Points</p>
+        <p class="points-value" id="sidebar-points">0</p>
+        <button class="btn-outline btn-sm" onclick="navigate('rewards')">View Rewards</button>
+      </div>
+    </aside>
+
+    <!-- Main content area -->
+    <main class="main-content">
+
+      <!-- ── HOME PAGE ──────────────────────────────────────────────── -->
+      <section id="page-home" class="page active">
+        <div class="page-hero hero-blue">
+          <h2>Discover Study Spaces</h2>
+          <p>Find your perfect study spot nearby</p>
+          <div class="search-bar">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-input" placeholder="Search for places..." />
+            <button class="filter-btn" id="filter-toggle-btn" title="Filters">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+            </button>
+          </div>
+          <!-- Filter panel -->
+          <div id="filter-panel" class="filter-panel hidden">
+            <div class="filter-row">
+              <div class="filter-field">
+                <label>Min Rating</label>
+                <select id="filter-rating">
+                  <option value="0">Any</option>
+                  <option value="3">3+</option>
+                  <option value="4">4+</option>
+                  <option value="4.5">4.5+</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label>Max Price (EGP/hr)</label>
+                <select id="filter-price">
+                  <option value="9999">Any</option>
+                  <option value="0">Free</option>
+                  <option value="25">Up to 25</option>
+                  <option value="40">Up to 40</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label>Max Distance (km)</label>
+                <select id="filter-distance">
+                  <option value="9999">Any</option>
+                  <option value="0.5">0.5 km</option>
+                  <option value="1">1 km</option>
+                  <option value="2">2 km</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-row">
+              <label class="filter-label">Amenities:</label>
+              <label class="amenity-check"><input type="checkbox" value="wifi" class="amenity-filter"> Wi-Fi</label>
+              <label class="amenity-check"><input type="checkbox" value="power" class="amenity-filter"> Power Outlets</label>
+              <label class="amenity-check"><input type="checkbox" value="quiet" class="amenity-filter"> Quiet Zone</label>
+              <label class="amenity-check"><input type="checkbox" value="printing" class="amenity-filter"> Printing</label>
+              <label class="amenity-check"><input type="checkbox" value="coffee" class="amenity-filter"> Coffee</label>
+            </div>
+            <button class="btn-primary btn-sm" id="apply-filters-btn">Apply Filters</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="home-stats">
+          <div class="stat-card">
+            <span class="stat-num blue" id="stat-places">—</span>
+            <span class="stat-label">Places nearby</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num green" id="stat-seats">—</span>
+            <span class="stat-label">Seats available</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num purple" id="stat-points">—</span>
+            <span class="stat-label">Your points</span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Nearby Places</h3>
+          <a href="#" class="view-all-link" onclick="showAllVenues()">View all</a>
+        </div>
+        <div class="venues-grid" id="venues-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </section>
+
+      <!-- ── MAP PAGE ───────────────────────────────────────────────── -->
+      <section id="page-map" class="page">
+        <div class="page-hero hero-blue">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:28px;vertical-align:middle"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+            Map View
+          </h2>
+          <p>All study spots in Alexandria</p>
+        </div>
+        <div class="map-container">
+          <div class="map-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:64px;color:#94a3b8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+            <p>Interactive map — venue pins below</p>
+          </div>
+          <div class="map-list" id="map-list"></div>
+        </div>
+      </section>
+
+      <!-- ── BOOKINGS PAGE ──────────────────────────────────────────── -->
+      <section id="page-bookings" class="page">
+        <div class="page-hero hero-blue">
+          <h2>My Bookings</h2>
+          <p>Manage your study session reservations</p>
+        </div>
+        <div class="page-body" id="bookings-list">
+          <div class="loading-text">Loading bookings...</div>
+        </div>
+      </section>
+
+      <!-- ── REWARDS PAGE ───────────────────────────────────────────── -->
+      <section id="page-rewards" class="page">
+        <div class="page-hero hero-purple">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:28px;vertical-align:middle"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Rewards
+          </h2>
+          <p>Earn points with every booking</p>
+        </div>
+        <div class="rewards-layout">
+          <div class="rewards-left">
+            <div class="card" id="points-card">
+              <div class="points-header">
+                <div>
+                  <p class="points-label">Your Points</p>
+                  <p class="points-big" id="reward-points">—</p>
+                </div>
+                <div class="trophy-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/></svg>
+                </div>
+              </div>
+              <div class="milestone-row">
+                <span>Next milestone</span>
+                <span id="milestone-text" class="milestone-pts">—</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="milestone-bar" style="width:0%"></div>
+              </div>
+              <div class="booking-stats">
+                <div><span class="stat-big green" id="reward-bookings">—</span><span class="stat-sm">Total Bookings</span></div>
+                <div><span class="stat-big" id="reward-redeemed">—</span><span class="stat-sm">Redeemed</span></div>
+              </div>
+            </div>
+
+            <div class="card" id="how-it-works">
+              <h4>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;color:#8b5cf6;vertical-align:middle"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
+                How It Works
+              </h4>
+              <ul class="how-list">
+                <li>Earn 25 points for every booking you make</li>
+                <li>Redeem points for rewards and discounts</li>
+                <li>Use rewards at any participating location</li>
+              </ul>
+            </div>
+
+            <div class="card" id="my-coupons-card">
+              <h4>My Coupons</h4>
+              <div id="my-coupons-list"><p class="muted-text">No coupons yet</p></div>
+            </div>
+          </div>
+
+          <div class="rewards-right">
+            <h3>Available Rewards</h3>
+            <div id="available-rewards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PROFILE PAGE ───────────────────────────────────────────── -->
+      <section id="page-profile" class="page">
+        <div class="page-hero hero-gradient">
+          <div class="profile-hero-top">
+            <h2>Profile</h2>
+            <button class="icon-btn" onclick="openEditProfile()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="profile-layout">
+          <div class="profile-left">
+            <div class="card profile-card">
+              <div class="avatar-wrap">
+                <div class="avatar-circle" id="profile-avatar">ES</div>
+                <button class="avatar-edit-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+              <h3 id="profile-name">—</h3>
+              <p id="profile-email" class="muted-text">—</p>
+              <div class="membership-badge" id="profile-membership">Bronze</div>
+              <div class="profile-stats">
+                <div><span class="ps-num blue" id="p-bookings">—</span><span class="ps-label">Bookings</span></div>
+                <div><span class="ps-num purple" id="p-points">—</span><span class="ps-label">Points</span></div>
+                <div><span class="ps-num red" id="p-favorites">5</span><span class="ps-label">Favorites</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h4>Favorite Place</h4>
+              <div id="favorite-place"><p class="muted-text">Make some bookings to see your favorite!</p></div>
+            </div>
+            <button class="btn-outline btn-full danger-btn" id="logout-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Log Out
+            </button>
+          </div>
+          <div class="profile-right">
+            <div class="section-header">
+              <h3>Recent Bookings</h3>
+              <a href="#" class="view-all-link" onclick="navigate('bookings')">View all</a>
+            </div>
+            <div id="profile-recent-bookings" class="bookings-grid"></div>
+            <div class="card" id="account-settings-card">
+              <h4>Account Settings</h4>
+              <form id="change-pw-form">
+                <div class="field-group">
+                  <label>Current Password</label>
+                  <input type="password" id="old-pw" placeholder="Current password" />
+                </div>
+                <div class="field-group">
+                  <label>New Password</label>
+                  <input type="password" id="new-pw" placeholder="New password (min 8 chars + number)" />
+                </div>
+                <div id="pw-error" class="error-msg hidden"></div>
+                <div id="pw-success" class="success-msg hidden">Password updated!</div>
+                <button type="submit" class="btn-primary btn-sm">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── ADMIN PAGE ─────────────────────────────────────────────── -->
+      <section id="page-admin" class="page">
+        <div class="page-hero hero-dark">
+          <h2>Admin Dashboard</h2>
+          <p>Manage venues, users, reservations & coupons</p>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-atab="overview">Overview</button>
+          <button class="admin-tab" data-atab="venues">Venues</button>
+          <button class="admin-tab" data-atab="users">Users</button>
+          <button class="admin-tab" data-atab="reservations">Reservations</button>
+        </div>
+
+        <!-- Overview -->
+        <div id="admin-overview" class="admin-panel active">
+          <div class="stats-row" id="admin-stats-row"></div>
+          <div class="section-header" style="margin-top:1.5rem">
+            <h3>Popular Venues</h3>
+          </div>
+          <div id="popular-venues-list"></div>
+          <div class="export-row">
+            <h3>Export Data</h3>
+            <a class="btn-primary btn-sm" href="/api/admin/export/csv?type=bookings" download>Export Bookings CSV</a>
+            <a class="btn-primary btn-sm" href="/api/admin/export/csv?type=users" download style="background:#8b5cf6">Export Users CSV</a>
+          </div>
+        </div>
+
+        <!-- Venues -->
+        <div id="admin-venues" class="admin-panel">
+          <div class="section-header">
+            <h3>Manage Venues</h3>
+            <button class="btn-primary btn-sm" onclick="openVenueModal()">+ Add Venue</button>
+          </div>
+          <div id="admin-venues-table"></div>
+        </div>
+
+        <!-- Users -->
+        <div id="admin-users" class="admin-panel">
+          <h3>All Users</h3>
+          <div id="admin-users-table"></div>
+        </div>
+
+        <!-- Reservations -->
+        <div id="admin-reservations" class="admin-panel">
+          <h3>All Reservations</h3>
+          <div id="admin-reservations-table"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ── VENUE DETAIL MODAL ──────────────────────────────────────── -->
+  <div id="venue-modal" class="modal-overlay hidden">
+    <div class="modal-box modal-large">
+      <button class="modal-close" onclick="closeVenueModal()">&times;</button>
+      <div id="venue-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ── BOOKING MODAL ────────────────────────────────────────────── -->
+  <div id="booking-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+      <h3>Book a Seat</h3>
+      <p id="booking-venue-name" class="subtitle"></p>
+      <form id="booking-form">
+        <div class="field-group">
+          <label>Date</label>
+          <input type="date" id="b-date" required />
+        </div>
+        <div class="field-group">
+          <label>Start Time</label>
+          <input type="time" id="b-start" required />
+        </div>
+        <div class="field-group">
+          <label>End Time</label>
+          <input type="time" id="b-end" required />
+        </div>
+        <div class="field-group">
+          <label>Seat Type</label>
+          <select id="b-seat">
+            <option value="desk">Desk</option>
+            <option value="table">Table</option>
+            <option value="private_room">Private Room</option>
+          </select>
+        </div>
+        <div id="booking-error" class="error-msg hidden"></div>
+        <div id="booking-success" class="success-msg hidden"></div>
+        <button type="submit" class="btn-primary btn-full">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── EDIT PROFILE MODAL ────────────────────────────────────────── -->
+  <div id="edit-profile-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" onclick="document.getElementById('edit-profile-modal').classList.add('hidden')">&times;</button>
+      <h3>Edit Profile</h3>
+      <form id="edit-profile-form">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="edit-name" required />
+        </div>
+        <div id="edit-error" class="error-msg hidden"></div>
+        <div id="edit-success" class="success-msg hidden">Profile updated!</div>
+        <button type="submit" class="btn-primary btn-full">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── ADMIN VENUE MODAL ─────────────────────────────────────────── -->
+  <div id="admin-venue-modal" class="modal-overlay hidden">
+    <div class="modal-box modal-large">
+      <button class="modal-close" onclick="document.getElementById('admin-venue-modal').classList.add('hidden')">&times;</button>
+      <h3 id="admin-venue-modal-title">Add Venue</h3>
+      <form id="admin-venue-form">
+        <input type="hidden" id="av-id" />
+        <div class="field-grid">
+          <div class="field-group"><label>Name</label><input type="text" id="av-name" required /></div>
+          <div class="field-group"><label>Type</label>
+            <select id="av-type"><option value="cafe">Cafe</option><option value="library">Library</option><option value="workspace">Workspace</option></select>
+          </div>
+          <div class="field-group"><label>Address</label><input type="text" id="av-address" required /></div>
+          <div class="field-group"><label>Distance (km)</label><input type="number" id="av-distance" step="0.1" value="0" /></div>
+          <div class="field-group"><label>Price/hr (EGP)</label><input type="number" id="av-price" value="0" /></div>
+          <div class="field-group"><label>Total Seats</label><input type="number" id="av-seats" value="20" /></div>
+          <div class="field-group"><label>Available Seats</label><input type="number" id="av-avail" value="20" /></div>
+          <div class="field-group"><label>Operating Hours</label><input type="text" id="av-hours" placeholder="09:00-22:00" /></div>
+        </div>
+        <div class="field-group"><label>Description</label><textarea id="av-desc" rows="3"></textarea></div>
+        <div class="field-group amenity-checks">
+          <label>Amenities:</label>
+          <label><input type="checkbox" id="av-wifi" /> Wi-Fi</label>
+          <label><input type="checkbox" id="av-power" /> Power Outlets</label>
+          <label><input type="checkbox" id="av-quiet" /> Quiet Zone</label>
+          <label><input type="checkbox" id="av-print" /> Printing</label>
+          <label><input type="checkbox" id="av-coffee" /> Coffee</label>
+        </div>
+        <div id="av-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary btn-full">Save Venue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── COUPON VALIDATOR (Manager) ───────────────────────────────── -->
+  <div id="coupon-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" onclick="document.getElementById('coupon-modal').classList.add('hidden')">&times;</button>
+      <h3>Validate Coupon</h3>
+      <div class="field-group">
+        <label>Coupon Code</label>
+        <input type="text" id="coupon-code-input" placeholder="GS-XXXXXXXX" style="text-transform:uppercase" />
+      </div>
+      <div id="coupon-result" class="hidden"></div>
+      <button class="btn-primary btn-full" onclick="validateCoupon()">Validate &amp; Mark Used</button>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

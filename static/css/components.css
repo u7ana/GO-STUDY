@@ -1,0 +1,104 @@
+/* ── Venue type emoji map ─────────────────────────────────────────── */
+.type-cafe::before { content: "☕"; }
+.type-library::before { content: "📚"; }
+.type-workspace::before { content: "💼"; }
+
+/* ── Star rating display ──────────────────────────────────────────── */
+.stars-display { color: #fcc419; letter-spacing: 2px; }
+.stars-display.small { font-size: 0.85rem; }
+
+/* ── Notification bell (booking reminder badge) ───────────────────── */
+.notif-dot {
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  position: absolute;
+  top: 0; right: 0;
+}
+
+/* ── Points milestone tiers ───────────────────────────────────────── */
+.tier-bronze .membership-badge { background: #cd7f32; color: white; }
+.tier-silver .membership-badge { background: #aaa; color: white; }
+.tier-gold .membership-badge { background: #ffd700; color: #7a5c00; }
+.tier-platinum .membership-badge { background: linear-gradient(135deg, #e5e5e5, #bbb); color: #333; }
+
+/* ── Venue detail tabs ────────────────────────────────────────────── */
+.detail-tabs { display: flex; gap: 4px; margin: 16px 0; border-bottom: 1px solid var(--border); }
+.detail-tab {
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+.detail-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* ── Review write form ────────────────────────────────────────────── */
+.star-rating-input { display: flex; gap: 4px; margin-bottom: 10px; }
+.star-rating-input span {
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: #dee2e6;
+  transition: color 0.1s;
+}
+.star-rating-input span.selected,
+.star-rating-input span:hover { color: #fcc419; }
+
+/* ── QR code display (text-based) ────────────────────────────────── */
+.qr-display {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  margin: 12px 0;
+}
+.qr-code-box {
+  font-family: monospace;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--bg);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+.qr-label { font-size: 0.78rem; color: var(--text-muted); }
+
+/* ── Loading spinner ──────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Empty state ──────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+}
+.empty-state svg { width: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 0.95rem; }
+
+/* ── Coupon validator result ──────────────────────────────────────── */
+.coupon-valid-result {
+  padding: 14px;
+  border-radius: var(--radius);
+  text-align: center;
+  margin: 12px 0;
+}
+.coupon-valid-result.valid { background: #f0fff4; color: var(--green); }
+.coupon-valid-result.invalid { background: #fff5f5; color: var(--red); }
+.coupon-valid-result .icon { font-size: 2rem; display: block; margin-bottom: 6px; }
